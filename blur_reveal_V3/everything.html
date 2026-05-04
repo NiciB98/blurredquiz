@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Wer bin ich? 2.0</title>
+    <style>
+/* Beautiful UI for Guess-the-Person game - Enhanced Version */
+
+:root {
+  --card-bg: linear-gradient(180deg, #ffffff, #fbfdff);
+  --accent-1: #1976d2;
+  --accent-2: #42a5f5;
+  --muted: #6b7280;
+  --glass: rgba(255, 255, 255, 0.6);
+  --success: #2ecc71;
+  --warning: #ff9800;
+  --danger: #dc143c;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  background: #f5f7fa;
+}
+
+.famous-container {
+  max-width: 420px;
+  margin: 20px auto;
+  padding: 8px;
+  border-radius: 16px;
+  background: var(--card-bg);
+  border: 1px solid rgba(13, 38, 76, 0.08);
+  box-shadow: 0 12px 36px rgba(11, 34, 71, 0.08);
+  display: flex;
+  flex-direction: column;
+  height: 420px;
+  overflow: hidden;
+  font-size: 10pt;
+  position: relative;
+}
+
+.famous-container h3 {
+  margin: 0;
+  padding: 8px 12px;
+  background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+  color: #fff;
+  text-align: center;
+  font-size: 16px;
+  border-radius: 8px;
+  z-index: 2;
+  box-shadow: 0 4px 12px rgba(25, 118, 210, 0.2);
+}
+
+.famous-container h3 .round {
+  font-weight: 900;
+  color: #ffd37a;
+  font-size: 20px;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.famous-progress {
+  display: flex;
+  gap: 5px;
+  justify-content: center;
+  padding: 6px 0 3px;
+  position: relative;
+  z-index: 3;
+}
+
+.progress-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #e0e7ef;
+  transition: all 300ms ease;
+}
+
+.progress-dot.active {
+  background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+  transform: scale(1.3);
+  box-shadow: 0 0 8px rgba(25, 118, 210, 0.4);
+}
+
+.progress-dot.completed {
+  background: var(--success);
+  box-shadow: 0 0 6px rgba(46, 204, 113, 0.3);
+}
+
+.mute-btn {
+    position: absolute;
+    top: 11.5px;
+    right: 30px;
+    background: rgba(0, 0, 0, 0.2);
+    border: none;
+    cursor: pointer;
+    padding: 3px 5px;
+    color: #fff;
+    z-index: 3;
+    border-radius: 50%;
+    transition: all 200ms ease;
+    backdrop-filter: blur(4px);
+}
+
+.mute-btn:hover {
+  background: rgba(0, 0, 0, 0.3);
+  transform: scale(1.1);
+}
+
+.famous-image {
+  width: 100%;
+  height: 240px;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center center;
+  filter: blur(10px);
+  transition: filter 600ms ease;
+  box-shadow: inset 0 -6px 18px rgba(0, 0, 0, 0.04);
+  background-color: #f3f6fb;
+  border-radius: 8px;
+  margin: 1px 0;
+}
+
+.famous-hints-title {
+  margin-top: 4px;
+  font-weight: 700;
+  color: var(--accent-1);
+  font-size: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.famous-hints-title .tries-right {
+  font-weight: 700;
+  color: var(--accent-1);
+  font-size: 11px;
+  background: rgba(25, 118, 210, 0.08);
+  padding: 3px 8px;
+  border-radius: 20px;
+}
+
+.famous-hints {
+  margin-top: 3px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 3px;
+  z-index: 2;
+}
+
+.famous-hints li {
+  list-style: none;
+  margin: 0;
+  padding: 5px 7px;
+  background: #f6fbff;
+  border-radius: 6px;
+  border: 1px solid #e6f3ff;
+  color: #0b3d91;
+  font-weight: 600;
+  font-size: 9.5px;
+  transition: all 300ms ease;
+  line-height: 1.3;
+}
+
+.famous-hints li.revealed {
+  animation: fadeIn 400ms ease;
+}
+
+.famous-hints li.hidden {
+  opacity: 0.5;
+  font-style: italic;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.famous-controls {
+  display: flex;
+  gap: 5px;
+  margin-top: 4px;
+  align-items: center;
+}
+
+.famous-input {
+  flex: 1;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 2px solid rgba(15, 45, 80, 0.08);
+  font-size: 12px;
+  background: linear-gradient(180deg, #fff, #f8fbff);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  transition: all 180ms ease;
+  font-family: inherit;
+}
+
+.famous-input:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(66, 165, 245, 0.14);
+  border-color: var(--accent-2);
+  transform: translateY(-1px);
+}
+
+.famous-input::placeholder {
+  color: #aaa;
+}
+
+.famous-btn {
+  padding: 8px 14px;
+  border: none;
+  background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+  color: #fff;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 12px;
+  box-shadow: 0 4px 12px rgba(25, 118, 210, 0.2);
+  transition: all 180ms ease;
+  font-family: inherit;
+}
+
+.famous-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(25, 118, 210, 0.28);
+}
+
+.famous-btn:active {
+  transform: translateY(0);
+}
+
+.famous-hint-btn {
+  padding: 6.5px 10px;
+  border: none;
+  background: linear-gradient(135deg, #ff9800, #ffb74d);
+  color: #fff;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 11px;
+  box-shadow: 0 4px 12px rgba(255, 152, 0, 0.2);
+  transition: all 180ms ease;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-family: inherit;
+}
+
+.famous-hint-btn span {
+  font-size: 14px;
+}
+
+.famous-hint-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(255, 152, 0, 0.28);
+}
+
+.famous-hint-btn:active {
+  transform: translateY(0);
+}
+
+.famous-hint-btn:disabled {
+  background: linear-gradient(135deg, #ccc, #ddd);
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  opacity: 0.6;
+}
+
+.famous-hint {
+  margin-top: 3px;
+  font-size: 10px;
+  font-weight: 600;
+  text-align: center;
+  padding: 4px 8px;
+  border-radius: 6px;
+  min-height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 300ms ease;
+}
+
+.famous-hint.hot {
+  background: rgba(255, 152, 0, 0.1);
+  color: #f57c00;
+  animation: pulse 600ms ease;
+}
+
+.famous-hint.warm {
+  background: rgba(66, 165, 245, 0.1);
+  color: var(--accent-1);
+  animation: pulse 600ms ease;
+}
+
+.famous-hint.cold {
+  background: rgba(156, 163, 175, 0.1);
+  color: var(--muted);
+  animation: pulse 600ms ease;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.02);
+  }
+}
+
+.wrong {
+  animation: shake 400ms;
+  box-shadow: 0 0 0 3px rgba(220, 20, 60, 0.2) !important;
+  border-color: var(--danger) !important;
+}
+
+.correct {
+  box-shadow: 0 0 0 4px rgba(46, 204, 113, 0.2) !important;
+  border-color: var(--success) !important;
+  animation: success 600ms ease;
+}
+
+.shake {
+  animation: shake 400ms !important;
+}
+
+@keyframes shake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-8px);
+  }
+  50% {
+    transform: translateX(8px);
+  }
+  75% {
+    transform: translateX(-4px);
+  }
+}
+
+@keyframes success {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.03);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.famous-popup {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  padding: 24px;
+  background: rgba(3, 17, 42, 0.92);
+  backdrop-filter: blur(8px);
+  color: #fff;
+  border-radius: 16px;
+  font-weight: 800;
+  text-align: center;
+  z-index: 60;
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+
+.famous-popup.show {
+  opacity: 1;
+}
+
+.famous-popup .popup-content {
+  animation: slideUp 400ms ease;
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.famous-popup .msg {
+  font-size: 24px;
+  margin-bottom: 12px;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.famous-popup .popup-image {
+  width: 110px;
+  height: 110px;
+  object-fit: cover;
+  border-radius: 12px;
+  margin: 12px 0;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  border: 3px solid rgba(255, 255, 255, 0.2);
+}
+
+.famous-popup .reveal {
+  font-size: 22px;
+  color: #ffd37a;
+  margin-top: 8px;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.famous-popup .score-circle {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: 20px auto;
+  box-shadow: 0 8px 24px rgba(25, 118, 210, 0.4);
+  border: 4px solid rgba(255, 255, 255, 0.2);
+}
+
+.famous-popup .score-number {
+  font-size: 48px;
+  font-weight: 900;
+  color: #fff;
+  line-height: 1;
+}
+
+.famous-popup .score-total {
+  font-size: 20px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.famous-popup .popup-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.famous-popup .popup-actions button {
+  padding: 12px 20px;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 14px;
+  transition: all 180ms ease;
+  font-family: inherit;
+}
+
+.famous-popup .popup-actions .retry,
+.famous-popup .popup-actions .next,
+.famous-popup .popup-actions .restart {
+  background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(25, 118, 210, 0.3);
+}
+
+.famous-popup .popup-actions button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(25, 118, 210, 0.4);
+}
+
+.famous-popup .popup-actions button:active {
+  transform: translateY(0);
+}
+
+@media (max-width: 420px) {
+  .famous-container {
+    margin: 12px;
+    padding: 12px;
+    border-radius: 12px;
+  }
+  
+  .famous-controls {
+    flex-wrap: wrap;
+  }
+  
+  .famous-hint-btn {
+    flex: 1;
+  }
+}
+
+p {
+  font-size: 6pt;
+}
+    </style>
+  </head>
+  <body>
+    <svg style="display: none">
+      <symbol id="unmute-icon" viewBox="0 0 24 24">
+        <polygon fill="white" points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+        <path
+          fill="none"
+          stroke="white"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"
+        />
+      </symbol>
+      <symbol id="mute-icon" viewBox="0 0 24 24">
+        <polygon fill="white" points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+        <line
+          stroke="white"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          x1="23"
+          y1="9"
+          x2="17"
+          y2="15"
+        />
+        <line
+          stroke="white"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          x1="17"
+          y1="9"
+          x2="23"
+          y2="15"
+        />
+      </symbol>
+    </svg>
+    <script>
+// Improved Guess-the-Person game with better UX and animations
+
+(() => {
+  const persons = [
+    {
+      name: "Albert Einstein",
+      image: "img/einstein.jpg",
+      hints: [
+        "War bekannt für sein wildes Haar",
+        "Hatte eine Leidenschaft für Musik, besonders für die Violine",
+        "Geboren in Deutschland",
+        "Wurde das Amt des Israelischen Präsidenten angeboten",
+        "Starb im Jahr 1955",
+        "Arbeitete an der Princeton Universität",
+        "Hat den 1921 Nobelpreis für Physik gewonnen",
+        "Hat die Relativitätstheorie entwickelt",
+        "Berühmte Gleichung E = mc^2",
+      ],
+    },
+    {
+      name: "Marie Curie",
+      image: "img/MarieCurie.jpg",
+      hints: [
+        "Geboren in Polen",
+        "Starb im Jahr 1934",
+        "Erste Frau, die einen Nobelpreis gewann",
+        "Entdeckte Radium und Polonium",
+        "Pionierin der Forschung zur Radioaktivität",
+        "Erhielt Nobelpreise in Physik und Chemie",
+        "Gründete die Curie-Institute",
+      ],
+    },
+    {
+      name: "Leonardo da Vinci",
+      image: "img/leonardoDaVinci.jpg",
+      hints: [
+        "Erfand Konzepte wie den Hubschrauber",
+        "Studierte Anatomie und Ingenieurwesen",
+        "Führte detaillierte Notizbücher",
+        "Lebte während der Renaissance",
+        "Geboren in Italien",
+        "Starb im Jahr 1519",
+        "Malte die Mona Lisa und das letzte Abendmahl",
+      ],
+    },
+    {
+      name: "Mahatma Gandhi",
+      image: "img/gandhi.jpg",
+      hints: [
+        "Starb im Jahr 1948",
+        'Bekannt als "Vater der Nation"',
+        "Führte sein Land zur Unabhängigkeit",
+        "Vertrat nichtgewaltsamen Widerstand",
+        "Fastete für Frieden und Gerechtigkeit",
+        "Hatte Einfluss auf Bürgerrechtsbewegungen weltweit",
+        "Geboren in Indien",
+      ],
+    },
+    {
+      name: "Nelson Mandela",
+      image: "img/NelsonMandela.jpg",
+      hints: [
+        "Erhielt den Friedensnobelpreis 1993",
+        "Verbrachte 27 Jahre im Gefängnis",
+        "Bekannt für Versöhnung und Führung",
+        "Starb im Jahr 2013",
+        "Kämpfte gegen Apartheid",
+        "Geboren in Südafrika",
+        "Erster schwarzer Präsident Südafrikas",
+      ],
+    },
+    {
+      name: "Mathias Schlegel",
+      image: "img/MathiasSchlegel.jpg",
+      hints: [
+        "Wohnt in der Schweiz",
+        "Wuchs in Graubünden auf",
+        "Bekannt für seinen guten Rechten",
+        "Lebt noch",
+        "Ist ein Fussballspieler",
+        "Wohnt in Chur",
+        "War nicht der erste schwarze Präsident Südafrikas",
+      ],
+    },
+    {
+      name: "Lars Hanselmann",
+      image: "img/LarsHanselmann.jpg",
+      hints: [
+        "Erhielt keinen Friedensnobelpreis",
+        "War nie im Gefängnis",
+        "Ist bekannt für seine Fussballwissen",
+        "Kann gut moderieren",
+        "Malte nicht die Mona Lisa",
+        "Mag Musik der 80er Jahre",
+        "Geboren in St. Gallen",
+      ],
+    },
+  ];
+
+  const MAX_TRIES = 5;
+  const INITIAL_BLUR = 10;
+
+  let currentPersonIndex = 0;
+  let correctCount = 0;
+  let person, triesLeft, revealedHints, totalHints, currentBlur;
+
+  // Create container
+  const container = document.createElement("div");
+  container.className = "famous-container";
+
+  const title = document.createElement("h3");
+  title.textContent = "Wer bin ich?";
+  container.appendChild(title);
+
+  const musicNote = document.createElement("p");
+  musicNote.className = "music-note";
+  musicNote.innerHTML = "Music by Kevin MacLeod (incompetech.com)";
+  container.appendChild(musicNote);
+
+  // Progress indicator
+  const progress = document.createElement("div");
+  progress.className = "famous-progress";
+  container.appendChild(progress);
+
+  // Mute button
+  const muteBtn = document.createElement("button");
+  muteBtn.className = "mute-btn";
+  muteBtn.innerHTML = `<svg width="23" height="23"><use href="#unmute-icon"></use></svg>`;
+  muteBtn.title = "Musik stumm schalten";
+  container.appendChild(muteBtn);
+
+  const imageEl = document.createElement("div");
+  imageEl.className = "famous-image";
+  container.appendChild(imageEl);
+
+  const popup = document.createElement("div");
+  popup.className = "famous-popup";
+  container.appendChild(popup);
+
+  const hintsTitle = document.createElement("div");
+  hintsTitle.className = "famous-hints-title";
+  hintsTitle.innerHTML = `Hinweise: <span class="tries-right">5 Versuche</span>`;
+  container.appendChild(hintsTitle);
+
+  const hintsList = document.createElement("ol");
+  hintsList.className = "famous-hints";
+  container.appendChild(hintsList);
+
+  const controls = document.createElement("div");
+  controls.className = "famous-controls";
+
+  const input = document.createElement("input");
+  input.className = "famous-input";
+  input.placeholder = "Vorname Nachname";
+  input.autocomplete = "off";
+  controls.appendChild(input);
+
+  const btn = document.createElement("button");
+  btn.className = "famous-btn";
+  btn.textContent = "raten";
+  controls.appendChild(btn);
+
+  const hintBtn = document.createElement("button");
+  hintBtn.className = "famous-hint-btn";
+  hintBtn.innerHTML = `<span>🃏</span> Joker`;
+  hintBtn.title = "Einen zusätzlichen Hinweis zeigen (1x pro Runde)";
+  controls.appendChild(hintBtn);
+
+  container.appendChild(controls);
+
+  const hintEl = document.createElement("div");
+  hintEl.className = "famous-hint";
+  container.appendChild(hintEl);
+
+  document.body.appendChild(container);
+
+  // Background music
+  const bgMusic = document.createElement("audio");
+  bgMusic.src = "music/CrinolineDreams.mp3";
+  bgMusic.autoplay = true;
+  bgMusic.loop = true;
+  bgMusic.volume = 0.1;
+  document.body.appendChild(bgMusic);
+
+  let guessesCount = 0;
+  let isGameOver = false;
+  let hintUsed = false;
+  let musicStarted = false;
+
+  function updateProgress() {
+    const dots = [];
+    for (let i = 0; i < persons.length; i++) {
+      const dot = document.createElement("span");
+      dot.className = "progress-dot";
+      if (i < currentPersonIndex) {
+        dot.classList.add("completed");
+      } else if (i === currentPersonIndex) {
+        dot.classList.add("active");
+      }
+      dots.push(dot);
+    }
+    progress.innerHTML = "";
+    dots.forEach((d) => progress.appendChild(d));
+  }
+
+  function resetGame(index) {
+    currentPersonIndex = index;
+    person = persons[index];
+    triesLeft = MAX_TRIES;
+    revealedHints = 1;
+    totalHints = Math.min(person.hints.length, 6);
+    currentBlur = INITIAL_BLUR;
+    guessesCount = 0;
+    isGameOver = false;
+    hintUsed = false;
+    input.disabled = false;
+    hintBtn.disabled = false;
+    input.value = "";
+    input.classList.remove("wrong", "correct");
+    popup.style.display = "none";
+    hintEl.textContent = "";
+    btn.textContent = "raten";
+    title.innerHTML = `Wer bin ich? <span class="round">${currentPersonIndex + 1}/${persons.length}</span>`;
+    hintsTitle.innerHTML = `Hinweise: <span class="tries-right">${triesLeft} Versuche</span>`;
+    imageEl.style.backgroundImage = "";
+    
+    updateProgress();
+    renderHints();
+    
+    // Preload image
+    const img = new Image();
+    img.onload = () => {
+      imageEl.style.transition = "none";
+      imageEl.style.backgroundImage = `url('${person.image}')`;
+      imageEl.style.filter = `blur(${currentBlur}px)`;
+      setTimeout(() => {
+        imageEl.style.transition = "";
+      }, 10);
+    };
+    img.src = person.image;
+    
+    // Focus input
+    setTimeout(() => input.focus(), 100);
+  }
+
+  function renderHints() {
+    hintsList.innerHTML = "";
+    for (let i = 0; i < totalHints; i++) {
+      const li = document.createElement("li");
+      if (i < revealedHints) {
+        li.textContent = person.hints[i];
+        li.classList.add("revealed");
+      } else {
+        li.textContent = "—";
+        li.classList.add("hidden");
+      }
+      hintsList.appendChild(li);
+    }
+  }
+
+  function setBlur(px) {
+    currentBlur = Math.max(0, px);
+    imageEl.style.filter = `blur(${currentBlur}px)`;
+  }
+
+  function normalizeName(s) {
+    return s.trim().replace(/\s+/g, " ").toLowerCase();
+  }
+
+  function levenshtein(a, b) {
+    if (a.length === 0) return b.length;
+    if (b.length === 0) return a.length;
+    const matrix = [];
+    for (let i = 0; i <= b.length; i++) {
+      matrix[i] = [i];
+    }
+    for (let j = 0; j <= a.length; j++) {
+      matrix[0][j] = j;
+    }
+    for (let i = 1; i <= b.length; i++) {
+      for (let j = 1; j <= a.length; j++) {
+        if (b.charAt(i - 1) === a.charAt(j - 1)) {
+          matrix[i][j] = matrix[i - 1][j - 1];
+        } else {
+          matrix[i][j] = Math.min(
+            matrix[i - 1][j - 1] + 1,
+            matrix[i][j - 1] + 1,
+            matrix[i - 1][j] + 1
+          );
+        }
+      }
+    }
+    return matrix[b.length][a.length];
+  }
+
+  function endGame(win) {
+    if (win) correctCount++;
+    input.disabled = true;
+    hintBtn.disabled = true;
+    
+    const titleText = win ? "🎉 Richtig!" : "⏱️ Keine Versuche mehr!";
+    const actions = win
+      ? `<button class="next" type="button">weiter →</button>`
+      : `<button class="retry" type="button">↻ wiederholen</button> <button class="next" type="button">weiter →</button>`;
+    
+    popup.innerHTML = `
+      <div class="popup-content">
+        <div class="msg">${titleText}</div>
+        <img src="${person.image}" alt="${person.name}" class="popup-image">
+        <div class="reveal">${person.name}</div>
+        <div class="popup-actions">
+          ${actions}
+        </div>
+      </div>
+    `;
+    popup.style.display = "flex";
+    popup.classList.add("show");
+
+    const retryBtn = popup.querySelector(".retry");
+    const nextBtn = popup.querySelector(".next");
+    
+    if (retryBtn) {
+      retryBtn.addEventListener("click", () => {
+        popup.classList.remove("show");
+        setTimeout(() => {
+          resetGame(currentPersonIndex);
+          popup.style.display = "none";
+        }, 300);
+      });
+    }
+    
+    if (nextBtn) {
+      nextBtn.addEventListener("click", () => {
+        popup.classList.remove("show");
+        setTimeout(() => {
+          if (currentPersonIndex < persons.length - 1) {
+            currentPersonIndex++;
+            resetGame(currentPersonIndex);
+            popup.style.display = "none";
+          } else {
+            // Final message
+            popup.innerHTML = `
+              <div class="popup-content final">
+                <div class="msg">🏆 Gut gemacht!</div>
+                <div class="score-circle">
+                  <span class="score-number">${correctCount}</span>
+                  <span class="score-total">/${persons.length}</span>
+                </div>
+                <div class="reveal">Du erkanntest ${correctCount} von ${persons.length} Personen.</div>
+                <div class="popup-actions">
+                  <button class="restart" type="button">↻ Neues Spiel</button>
+                </div>
+              </div>
+            `;
+            popup.style.display = "flex";
+            popup.classList.add("show");
+            
+            const restartBtn = popup.querySelector(".restart");
+            restartBtn.addEventListener("click", () => {
+              popup.classList.remove("show");
+              setTimeout(() => {
+                currentPersonIndex = 0;
+                correctCount = 0;
+                resetGame(0);
+                popup.style.display = "none";
+              }, 300);
+            });
+          }
+        }, 300);
+      });
+    }
+    
+    isGameOver = true;
+    btn.textContent = "wiederholen";
+  }
+
+  function showHint() {
+    if (isGameOver || hintBtn.disabled) return;
+    if (revealedHints >= totalHints) return;
+    if (hintUsed) return;
+    
+    // Hint is free - no cost to tries
+    revealedHints += 1;
+    hintUsed = true;
+    hintBtn.disabled = true;
+    
+    renderHints();
+  }
+
+  function tryGuess() {
+    if (isGameOver) {
+      resetGame(currentPersonIndex);
+      return;
+    }
+    if (input.disabled) return;
+    
+    const guess = normalizeName(input.value);
+    if (!guess) {
+      input.classList.add("shake");
+      setTimeout(() => input.classList.remove("shake"), 400);
+      return;
+    }
+    
+    guessesCount += 1;
+    const answer = normalizeName(person.name);
+    
+    if (guess === answer) {
+      input.classList.remove("wrong");
+      input.classList.add("correct");
+      setBlur(0);
+      setTimeout(() => endGame(true), 600);
+      return;
+    }
+
+    // Wrong guess
+    triesLeft -= 1;
+    hintsTitle.innerHTML = `Hinweise: <span class="tries-right">${triesLeft} Versuche</span>`;
+    input.classList.remove("correct");
+    input.classList.add("wrong");
+    setTimeout(() => input.classList.remove("wrong"), 2000);
+
+    // Feedback
+    const dist = levenshtein(guess, answer);
+    const nameParts = person.name.toLowerCase().split(" ");
+    const first = nameParts[0];
+    const last = nameParts[1] || "";
+    
+    if (dist <= 2) {
+      hintEl.textContent = "🔥 Nah dran! Überprüfe deinen Text.";
+      hintEl.className = "famous-hint hot";
+    } else if (guess.includes(first) || (last && guess.includes(last))) {
+      hintEl.textContent = "👍 Du bist auf dem richtigen Weg! Die Person teilt einen Namen.";
+      hintEl.className = "famous-hint warm";
+    } else {
+      hintEl.textContent = "❄️ Nicht ganz. Lies nochmals die Hinweise.";
+      hintEl.className = "famous-hint cold";
+    }
+
+    // Reveal next hint
+    if (revealedHints < totalHints) revealedHints += 1;
+    // Hint button stays disabled after being used once per round
+    
+    const steps = MAX_TRIES;
+    const newBlur = Math.max(0, Math.round(INITIAL_BLUR * (triesLeft / steps)));
+    setBlur(newBlur);
+    renderHints();
+
+    if (triesLeft <= 0) {
+      setBlur(0);
+      input.classList.remove("wrong");
+      setTimeout(() => endGame(false), 600);
+    }
+  }
+
+  function toggleMute() {
+    bgMusic.muted = !bgMusic.muted;
+    updateMuteIcon();
+  }
+
+  function updateMuteIcon() {
+    muteBtn.innerHTML = bgMusic.muted
+      ? `<svg width="23" height="23"><use href="#mute-icon"></use></svg>`
+      : `<svg width="23" height="23"><use href="#unmute-icon"></use></svg>`;
+  }
+
+  function startMusicIfNeeded() {
+    if (!musicStarted) {
+      bgMusic.play().catch(() => {});
+      musicStarted = true;
+    }
+  }
+
+  resetGame(0);
+
+  btn.addEventListener("click", () => {
+    startMusicIfNeeded();
+    tryGuess();
+  });
+  
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      startMusicIfNeeded();
+      tryGuess();
+    }
+  });
+  
+  input.addEventListener("input", () => {
+    hintEl.textContent = "";
+    hintEl.className = "famous-hint";
+  });
+  
+  hintBtn.addEventListener("click", () => {
+    startMusicIfNeeded();
+    showHint();
+  });
+  
+  muteBtn.addEventListener("click", toggleMute);
+})();
+    </script>
+  </body>
+</html>
